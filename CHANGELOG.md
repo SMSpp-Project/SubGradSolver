@@ -14,7 +14,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   moves the certified lower bound by lo rather than dropping it, so that a
   value within the accuracy of the bound so kept stops the next call
 
+### Changed
+
+- the makefiles give the shared library of the module by default, a DLL on
+  Windows, as CMake does, and its objects with `SMSppSTATIC` [see
+  `lib/makefile-shared` of SMS++]
+
+- the library is kept in whoever links it by a source that calls its
+  `SMSpp_force_load_` function, the tests and the tools take the static
+  libraries whole by the `WHOLE_ARCHIVE` feature of CMake and copy the DLLs
+  next to them only where there are any, and the installed run-time path is
+  the one of `smspp_install_rpath()`, with no test on the system or on the
+  compiler [see `SMSppModule.cmake` of SMS++]; CMake 3.24 or later is needed
+
 ### Fixed
+
+- `ColorTV` keeps the target level below the value of the function when
+  this jumps from about 0 to -10 or less, as on the first step out of the
+  zero multipliers of a Lagrangian dual whose value is 0 there: the level
+  stayed at -10, above the stability center, the stepsize was negative and
+  the method stopped at once with `kLowPrecision`
+
+## [0.5.0] - 2026-11-16
+
+### Fixed
+
+- the installed module `smspp.subgradsolver` could not be imported, since
+  its package gave the interface of the module the target of the library by
+  its name in the build tree, which an installed package does not have
 
 - a `C05FunctionMod` with `NothingChanged` or `GlobalPoolRemoved` and an
   unpredictable change of the value (NaN), which a `LagBFunction` issues
@@ -133,7 +160,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First test release.
 
-[Unreleased]: https://gitlab.com/smspp/subgradsolver/-/compare/0.4.0...develop
+[Unreleased]: https://gitlab.com/smspp/subgradsolver/-/compare/0.5.0...develop
+[0.5.0]: https://gitlab.com/smspp/subgradsolver/-/compare/0.4.0...0.5.0
 [0.4.0]: https://gitlab.com/smspp/subgradsolver/-/compare/0.3.0...0.4.0
 [0.3.0]: https://gitlab.com/smspp/subgradsolver/-/compare/0.2.0...0.3.0
 [0.2.0]: https://gitlab.com/smspp/subgradsolver/-/compare/0.1.0...0.2.0

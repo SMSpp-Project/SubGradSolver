@@ -14,7 +14,7 @@ reads it, so that `SubGradSolver` can be used wherever `BundleSolver` is,
 in particular as the inner `Solver` of a `LagrangianDualSolver`. The method
 is the unified subgradient method of
 
-> A. Frangioni, E. Gorgone, B. Gendron. "On the computational efficiency of
+> A. Frangioni, B. Gendron, E. Gorgone. "On the computational efficiency of
 > subgradient methods: a case study with Lagrangian bounds", Mathematical
 > Programming Computation 9(4), 573-604, 2017
 
@@ -117,7 +117,7 @@ default location, it should only be necessary to create the
 `../extlib/makefile-paths` out of the `extlib/makefile-default-paths-*` for
 your OS `*` and edit the relevant bits (commenting out all the rest).
 
-Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-required-libraries)
+Check the [SMS++ installation wiki](https://gitlab.com/smspp/smspp-project/-/wikis/Customize-the-configuration#location-of-external-libraries)
 for further details.
 
 ### Tests
