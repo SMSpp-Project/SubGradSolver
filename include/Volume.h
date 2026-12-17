@@ -59,14 +59,17 @@ namespace SMSpp_di_unipi_it
  * algorithm. The deflection coefficient solves the one-dimensional
  * quadratic problem
  * \f[
- *   \alpha_i = \arg\min \left\{ \, \nu_{i-1} \| \alpha g_i
+ *   \alpha_i = \arg\min \left\{ \, \nu \| \alpha g_i
  *                    + ( 1 - \alpha ) d_{i-1} \|^2 / 2
  *                    + \alpha \sigma_i + ( 1 - \alpha ) \epsilon_{i-1}
  *                    \,:\, \alpha \in [ 0 , 1 ] \, \right\}
  * \f]
  * where \f$ \sigma_i \f$ and \f$ \epsilon_{i-1} \f$ are the linearization
  * errors at the stability center of \f$ g_i \f$ and \f$ d_{i-1} \f$, and
- * \f$ \nu_{i-1} \f$ the last stepsize. The minimizer is computed without
+ * \f$ \nu \f$ the latest stepsize, i.e., \f$ \nu_i \f$ in the
+ * deflection-restricted scheme and \f$ \nu_{i-1} \f$ in the
+ * stepsize-restricted one [see SubGradSolver::intScheme], or 1 if it is
+ * not positive and finite. The minimizer is computed without
  * the constraint \f$ \alpha \in [ 0 , 1 ] \f$, and then it is replaced by
  * \f$ \min \{ \tau , 1 \} \f$ if it is above 1, by \f$ \tau / 10 \f$ if
  * it is below 1e-8, and by 1 if the quadratic is almost flat, where

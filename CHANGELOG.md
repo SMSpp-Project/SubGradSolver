@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the Doxygen of `Volume` says that the stepsize of its deflection is the
+  latest one, nu_i in the deflection-restricted scheme
+
 - `ColorTV` keeps the target level below the value of the function when
   this jumps from about 0 to -10 or less, as on the first step out of the
   zero multipliers of a Lagrangian dual whose value is 0 there: the level
