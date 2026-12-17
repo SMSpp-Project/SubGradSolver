@@ -118,7 +118,7 @@ void Volume::new_deflection( void )
  else
   alpha = ( Epsilon - Sigma - proximity * ( GixD - DNorm ) ) / den;
 
- // safeguard alpha in [ tau / 10 , tau ]
+ // safeguard: alpha > 1 becomes min( tau , 1 ), alpha < 1e-8 becomes tau / 10
  if( alpha > 1 )
   alpha = std::min( tau , FunctionValue( 1 ) );
  else

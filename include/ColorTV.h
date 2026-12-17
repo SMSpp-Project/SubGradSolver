@@ -58,15 +58,20 @@ namespace SMSpp_di_unipi_it
 /*--------------------------------------------------------------------------*/
 /// the target value stepsize rule of the Volume algorithm
 /** The class ColorTV implements the target value stepsize rule of the
- * Volume algorithm. Each iteration is "green" if \f$ d_i^\top g_i > 0 \f$
- * and the function has decreased by a relative amount of at least 1e-6,
- * "yellow" if \f$ d_i^\top g_i \leq 0 \f$ but the function has decreased,
+ * Volume algorithm. Each iteration is "green" if
+ * \f$ d_i^\top g_i \geq 10^{-6} \f$ and the function has decreased by a
+ * relative amount of at least 1e-6, "yellow" if
+ * \f$ d_i^\top g_i < 10^{-6} \f$ but the function has decreased,
  * "red" otherwise; \f$ \beta_i \f$ (starting from dblColorBeta0) is doubled
  * after intColorGreen consecutive green iterations (as long as it is < 2),
  * multiplied by 1.1 after intColorYellow consecutive yellow ones, and
  * multiplied by 0.67 after intColorRed consecutive red ones (as long as it
- * is > 5e-4). The level \f$ f^{lev}_i \f$ is kept 5% below the current
- * value, but never below the best known lower bound on the function. Unlike
+ * is > 5e-4). The level \f$ f^{lev}_i \f$ starts 5% below the first
+ * value; whenever the value comes within 5% of it, it is lowered by 2.5% of
+ * its absolute value, and at least to 5% below the value (near 0, i.e.,
+ * with a level in [ -10 , 10 ], it is instead reset to about 5% below the
+ * value as soon as this is below 10), but never below the best known lower
+ * bound on the function. Unlike
  * the other target value rules, ColorTV also works when no lower bound is
  * known. */
 

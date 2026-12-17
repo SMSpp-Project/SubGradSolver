@@ -66,12 +66,16 @@ namespace SMSpp_di_unipi_it
  * \f]
  * where \f$ \sigma_i \f$ and \f$ \epsilon_{i-1} \f$ are the linearization
  * errors at the stability center of \f$ g_i \f$ and \f$ d_{i-1} \f$, and
- * \f$ \nu_{i-1} \f$ the last stepsize; the solution is safeguarded in
- * \f$ [ \tau / 10 , \tau ] \f$, where \f$ \tau \f$ starts at dblVolumeTauInit
- * and is multiplied by dblVolumeTauFactor (not below dblVolumeTauMin) every
- * intVolumeTauIter iterations in which the best value has not decreased by
- * at least 1%. A serious step takes place when the function decreases by at
- * least dblVolumeM times dblRelAcc times the best value [see delta()]. */
+ * \f$ \nu_{i-1} \f$ the last stepsize. The minimizer is computed without
+ * the constraint \f$ \alpha \in [ 0 , 1 ] \f$, and then it is replaced by
+ * \f$ \min \{ \tau , 1 \} \f$ if it is above 1, by \f$ \tau / 10 \f$ if
+ * it is below 1e-8, and by 1 if the quadratic is almost flat, where
+ * \f$ \tau \f$ starts at dblVolumeTauInit and is multiplied by
+ * dblVolumeTauFactor (not below dblVolumeTauMin) every intVolumeTauIter
+ * iterations in which the best value has not decreased by at least 1%. A
+ * serious step takes place when the function decreases by at least
+ * dblVolumeM times dblRelAcc times max( 1 , | best value | ) [see
+ * delta()]. */
 
 class Volume : public Deflection
 {

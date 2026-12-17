@@ -64,7 +64,8 @@ namespace SMSpp_di_unipi_it
  * \f]
  * where \f$ \underline{f} \f$ is the best known lower bound on the function
  * (which therefore must be finite), \f$ f^{rec}_i \f$ the best value found
- * so far and \f$ r \f$ counts the failures to improve it. The method works
+ * so far and \f$ r \f$ counts the decreases of \f$ \beta \f$ in the first
+ * phase, i.e., the groups of failures to improve it. The method works
  * in two phases: in the first one, after intFumeroEta2 consecutive failures
  * \f$ \beta \f$ is decreased as \f$ \beta / ( 2 \beta + 1 ) \f$ and \f$ r
  * \f$ increased, until \f$ \sigma( r ) \f$ falls below dblFumeroSigmaMin;
