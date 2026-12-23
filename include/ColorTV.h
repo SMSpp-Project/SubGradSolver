@@ -70,10 +70,10 @@ namespace SMSpp_di_unipi_it
  * value; whenever the value comes within 5% of it, it is lowered by 2.5% of
  * its absolute value, and at least to 5% below the value (near 0, i.e.,
  * with a level in [ -10 , 10 ], it is instead reset to about 5% below the
- * value as soon as this is below 10), but never below the best known lower
- * bound on the function. Unlike
- * the other target value rules, ColorTV also works when no lower bound is
- * known. */
+ * value as soon as this is below 10), but never below the target [see
+ * Stepsize::read_target()], i.e., the best known lower bound on the
+ * function or the cutoff if larger. Unlike the other target value rules,
+ * ColorTV also works when no target is known. */
 
 class ColorTV : public Stepsize
 {
@@ -151,7 +151,7 @@ class ColorTV : public Stepsize
  Index lastrediter;         ///< the last red iteration
  Index NrIter;              ///< the iterations since the last format()
 
- FunctionValue LwrBnd;      ///< the best known lower bound
+ FunctionValue LwrBnd;      ///< the best known target
  FunctionValue lastvalue;   ///< the value at the center at the last step
  FunctionValue FiLmbd;      ///< the value at the last evaluated point
 

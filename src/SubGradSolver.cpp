@@ -86,9 +86,11 @@ static constexpr Index kSlotG = 0;
 static constexpr Index kPoolSz = 3;
 
 // the method stalls if the stepsize stays below SmallStep * dbltStar for
-// more than MaxSmallStep consecutive (outer) iterations
+// more than MaxSmallStep consecutive (outer) iterations in which the best
+// value does not decrease by a relative SmallImpr
 static constexpr double SmallStep = 1e-8;
 static constexpr Index MaxSmallStep = 100;
+static constexpr double SmallImpr = 1e-6;
 
 static constexpr VarValue INF = Inf< VarValue >();
 
@@ -263,7 +265,8 @@ SubGradSolver::SubGradSolver( void )
    MaxNrmGi( 0 ) , LHasProj( false ) ,
    DoSS( true ) , f_dir_valid( false ) , f_eval_ok( false ) , DirPos( 1 ) ,
    TrueLB( - INF ) , CondLB( - INF ) , CertLB( - INF ) , CSSCntr( 0 ) ,
-   CNSCntr( 0 ) , CSmallStep( 0 ) , NItIncr( 0 ) , InnIter( false ) ,
+   CNSCntr( 0 ) , CSmallStep( 0 ) , FiSmall( INF ) , PntCutOff( - INF ) ,
+   NItIncr( 0 ) , InnIter( false ) ,
    f_need_rebuild( false )
 {
  MaxIter = get_dflt_int_par( intMaxIter );
@@ -715,6 +718,7 @@ void SubGradSolver::reset_function_info( void )
  MaxNrmGi = 0;
  DoSS = true;
  CSSCntr = CNSCntr = CSmallStep = 0;
+ FiSmall = INF;
  TotIter = 0;
  step = 0;
  std::fill( Gi.begin() , Gi.end() , 0 );
@@ -1173,7 +1177,7 @@ int SubGradSolver::compute( bool changedvars )
 
  // the cutoffs, for the minimized function: a point at least as good as
  // PntCutOff, or a lower bound at least as large as BndCutOff, stop
- const VarValue PntCutOff = f_convex ? LwCutOff : - UpCutOff;
+ PntCutOff = f_convex ? LwCutOff : - UpCutOff;
  const VarValue BndCutOff = f_convex ? UpCutOff : - LwCutOff;
 
  Result = kStillRunning;
@@ -1222,10 +1226,19 @@ int SubGradSolver::compute( bool changedvars )
    if( ( ! deflection ) && stepsize->needs_dM1Gk() )
     dir = Gi;
 
-   // a stop condition regarding consecutive "short" stepsizes
+   // a stop condition regarding consecutive "short" stepsizes during
+   // which the best value does not improve: an improvement restarts it
+   if( ( FiBest < INF ) && ( ( FiSmall == INF ) ||
+       ( FiBest < FiSmall - SmallImpr * std::max( std::abs( FiSmall ) ,
+                                                  VarValue( 1 ) ) ) ) ) {
+    FiSmall = FiBest;
+    CSmallStep = 0;
+    }
+
    if( step <= SmallStep * tStar ) {
     if( ++CSmallStep > ( NItIncr ? MaxSmallStep * NFun : MaxSmallStep ) ) {
-     SGLOG( 0 , "SubGradSolver: the stepsize stays tiny" << std::endl );
+     SGLOG( 0 , "SubGradSolver: the stepsize stays tiny and the value does not "
+	    "improve" << std::endl );
      Result = kLowPrecision;
      break;
      }
@@ -1913,6 +1926,7 @@ bool SubGradSolver::extend_state( const OldState & olds )
   stepsize->format();
  TotIter = 0;
  CSmallStep = 0;
+ FiSmall = INF;
 
  return( true );
 
@@ -2510,6 +2524,10 @@ Stepsize::FunctionValue Stepsize::read_Fi_best( void ) const {
 
 Stepsize::FunctionValue Stepsize::read_lower_bound( void ) const {
  return( std::max( Solver->global_lb() , Solver->CondLB ) );
+ }
+
+Stepsize::FunctionValue Stepsize::read_target( void ) const {
+ return( std::max( read_lower_bound() , FunctionValue( Solver->PntCutOff ) ) );
  }
 
 Stepsize::FunctionValue Stepsize::read_Lipschitz( void ) const {

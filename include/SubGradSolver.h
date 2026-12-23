@@ -158,8 +158,11 @@ namespace SMSpp_di_unipi_it
  * when the norm of the projected direction is "0" [see dblNZEps]. When
  * either bound is close enough to the best value, optimality is
  * *certified*. When the method stalls, i.e., the stepsize stays below
- * 1e-8 * dbltStar for 100 consecutive iterations, compute() returns
- * kLowPrecision.
+ * 1e-8 * dbltStar for 100 consecutive iterations in which the best value
+ * does not decrease by a relative 1e-6, compute() returns
+ * kLowPrecision; an improvement restarts the count, so that a method that
+ * still improves with tiny steps (say, from a start whose value is far
+ * from the optimal one in scale) is not stopped.
  *
  * For each component that has a global pool of linearizations
  * [see C05Function::intGPMaxSz], SubGradSolver keeps there the latest
@@ -401,7 +404,10 @@ class SubGradSolver : public CDASolver
   *   conditions, the smallest of the two being used
   *
   * - dblUpCutOff [Inf< double >()], dblLwCutOff [- Inf< double >()]: the
-  *   cutoffs [see Solver.h], which stop compute() with kCutOff
+  *   cutoffs [see Solver.h], which stop compute() with kCutOff; the one
+  *   on the value of a point (dblLwCutOff for a convex function,
+  *   dblUpCutOff for a concave one) is also a target for the level of
+  *   the Stepsize [see Stepsize::read_target()], never a certified bound
   *
   * - dbltStar [100]: the longest step "that matters" in the stopping
   *   condition [see the general notes of the class]
@@ -483,7 +489,8 @@ class SubGradSolver : public CDASolver
   *
   * - kCutOff if one of the cutoffs is reached;
   *
-  * - kLowPrecision if the method stalls, i.e., the stepsize stays tiny;
+  * - kLowPrecision if the method stalls, i.e., the stepsize stays tiny and
+  *   the best value does not improve;
   *
   * - kError if a component cannot be evaluated, or it only gives vertical
   *   linearizations, which SubGradSolver cannot handle;
@@ -980,6 +987,8 @@ class SubGradSolver : public CDASolver
  Index CSSCntr;        ///< consecutive serious steps
  Index CNSCntr;        ///< consecutive null steps
  Index CSmallStep;     ///< consecutive small steps
+ VarValue FiSmall;     ///< FiBest when CSmallStep last restarted
+ VarValue PntCutOff;   ///< the cutoff on the value of a point
 
  Index NItIncr;        ///< inner iterations after an outer one
  bool InnIter;         ///< true if the current iteration is an inner one

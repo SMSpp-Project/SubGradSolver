@@ -45,7 +45,19 @@
  *   the LagBFunction with the multiplier \f$ y_2 \geq 0 \f$, which makes
  *   it -4, so that the addition of multipliers to a LagBFunction is
  *   exercised; the same dual with both constraints from the start, P6ref,
- *   is the reference.
+ *   is the reference;
+ *
+ * - P7, the minimization of \f$ \max\{ - 10^4 x , 10^4 x - 2 \cdot 10^8
+ *   \} \f$ on \f$ R \f$ from \f$ x = 0 \f$, where the value is 0, while the
+ *   optimal value is \f$ - 10^8 \f$ at \f$ x = 10^4 \f$, and no lower
+ *   bound is known; it is solved by the SubGradSolver of SGBSCfg-far.txt:
+ *   ColorTV without deflection, whose first steps are tiny but improve the
+ *   value, so that the method must not stall, and Polyak and FumeroTV,
+ *   which take the cutoff on the value of a point as their level. As
+ *   ColorTV without deflection converges slowly on the kink once it has
+ *   reached the scale of the optimum, a SubGradSolver that does not stop
+ *   with kOK is only required to be within 5e-2 of it here, which is far
+ *   from where it would be if it stalled at the start.
  *
  * For each SubGradSolver and problem, the value of the point found must be
  * within the relative tolerance 1e-3 of the optimum if the status is kOK,
@@ -109,10 +121,12 @@ static constexpr double TolStop = 1e-2;
 /*------------------------------ FUNCTIONS ---------------------------------*/
 /*--------------------------------------------------------------------------*/
 // solve block with each of its SubGradSolver and compare with the optimum
-// opt; dual says whether the dual solution has to be checked
+// opt; dual says whether the dual solution has to be checked, and tolstop
+// is the relative tolerance of a SubGradSolver that has not stopped with kOK
 
 static bool solve_all( Block * block , const std::string & name ,
-		       double opt , bool max , bool dual )
+		       double opt , bool max , bool dual ,
+		       double tolstop = TolStop )
 {
  bool ok = true;
  int i = 0;
@@ -129,7 +143,7 @@ static bool solve_all( Block * block , const std::string & name ,
   const double lb = sgs->get_lb();
   const double ub = sgs->get_ub();
   const double v = max ? lb : ub;
-  const double tol = ( st == Solver::kOK ? TolOK : TolStop ) *
+  const double tol = ( st == Solver::kOK ? TolOK : tolstop ) *
                      std::max( 1.0 , std::abs( opt ) );
 
   bool oki = ( ( ( st >= Solver::kOK ) && ( st < Solver::kError ) ) ||
@@ -168,15 +182,16 @@ static bool solve_all( Block * block , const std::string & name ,
  }
 
 /*--------------------------------------------------------------------------*/
-// register the SubGradSolver of SGBSCfg.txt to block
+// register the SubGradSolver of the BlockSolverConfig in file to block
 
-static BlockSolverConfig * configure( Block * block )
+static BlockSolverConfig * configure( Block * block ,
+				      const std::string & file = "SGBSCfg.txt" )
 {
- auto c = Configuration::deserialize( "SGBSCfg.txt" );
+ auto c = Configuration::deserialize( file );
  auto bsc = dynamic_cast< BlockSolverConfig * >( c );
  if( ! bsc ) {
   delete c;
-  throw( std::logic_error( "SGBSCfg.txt is not a BlockSolverConfig" ) );
+  throw( std::logic_error( file + " is not a BlockSolverConfig" ) );
   }
 
  bsc->apply( block );
@@ -473,6 +488,26 @@ int main( int argc , char ** argv )
    auto bsc = configure( ld.root );
    ok = solve_all( ld.root , "P6ref" , -4 , true , true ) && ok;
    unconfigure( ld.root , bsc );
+   }
+
+  // P7: max{ - 1e4 x , 1e4 x - 2e8 } from x = 0, no lower bound - - - - - -
+  {
+   std::vector< ColVariable > x( 1 );
+   auto block = new AbstractBlock();
+   block->add_static_variable( x , "x" );
+   auto pf = new PolyhedralFunction( { & x[ 0 ] } ,
+				     MultiVector( { { -1e4 } , { 1e4 } } ) ,
+				     RealVector( { 0 , -2e8 } ) ,
+				     - Inf< double >() , true );
+   auto obj = new FRealObjective( block , pf );
+   obj->set_sense( Objective::eMin , eNoMod );
+   block->set_objective( obj , eNoMod );
+
+   auto bsc = configure( block , "SGBSCfg-far.txt" );
+   ok = solve_all( block , "P7" , -1e8 , false , false , 5e-2 ) && ok;
+   unconfigure( block , bsc );
+   delete block;
+   delete obj;
    }
   }
  catch( std::exception & e ) {

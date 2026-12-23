@@ -4,8 +4,8 @@
 /** @file
  * Definition of the class FumeroTV, which implements the Stepsize interface
  * [see Stepsize.h] with a target value stepsize rule whose level starts at
- * the best known lower bound and moves exponentially towards the best value
- * found so far. For details see
+ * the target [see Stepsize::read_target()] and moves exponentially
+ * towards the best value found so far. For details see
  *
  *  F. Fumero. "A modified subgradient algorithm for Lagrangean relaxation"
  *  Computers and Operations Research 28(1), 33-52, 2001
@@ -62,7 +62,8 @@ namespace SMSpp_di_unipi_it
  *   \quad , \quad
  *   \sigma( r ) = e^{ - 0.6933 ( r / r_1 )^{3.26} }
  * \f]
- * where \f$ \underline{f} \f$ is the best known lower bound on the function
+ * where \f$ \underline{f} \f$ is the target [see Stepsize::read_target()],
+ * i.e., the best known lower bound on the function or the cutoff if larger
  * (which therefore must be finite), \f$ f^{rec}_i \f$ the best value found
  * so far and \f$ r \f$ counts the decreases of \f$ \beta \f$ in the first
  * phase, i.e., the groups of failures to improve it. The method works
@@ -106,7 +107,7 @@ class FumeroTV : public Stepsize
 /*-------------------- METHODS FOR STEPSIZE COMPUTATION --------------------*/
 /*--------------------------------------------------------------------------*/
 
- /// sets \f$ \beta \f$ and the level; throws if no lower bound is known
+ /// sets \f$ \beta \f$ and the level; throws if no target is known
  void new_step( void ) override;
 
 /*--------------------------------------------------------------------------*/
@@ -134,7 +135,7 @@ class FumeroTV : public Stepsize
 /*--------------------------------------------------------------------------*/
 
  FunctionValue FiLambda;   ///< the value at the last evaluated point
- FunctionValue LwrBnd;     ///< the best known lower bound
+ FunctionValue LwrBnd;     ///< the best known target
  FunctionValue FiRef;      ///< the best value found so far
  FunctionValue sigma;      ///< the current value of \f$ \sigma( r ) \f$
 

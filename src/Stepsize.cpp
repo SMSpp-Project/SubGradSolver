@@ -71,14 +71,15 @@ void Polyak::new_step( void )
  update_target_level();
 
  if( FiLev == - Inf< FunctionValue >() )
-  throw( std::logic_error( "Polyak::new_step: no lower bound is known" ) );
+  throw( std::logic_error( "Polyak::new_step: no lower bound and no cutoff "
+                         "is known" ) );
  }
 
 /*--------------------------------------------------------------------------*/
 
 bool Polyak::update_target_level( void )
 {
- const auto LwrBnd = read_lower_bound();
+ const auto LwrBnd = read_target();
  if( LwrBnd > FiLev ) {
   FiLev = LwrBnd;
   return( true );
@@ -122,7 +123,7 @@ bool ColorTV::update_target_level( void )
 {
  bool TLchgd = false;
 
- const auto LwrBnd_ = read_lower_bound();
+ const auto LwrBnd_ = read_target();
  if( LwrBnd_ > LwrBnd )
   LwrBnd = LwrBnd_;
 
@@ -258,7 +259,7 @@ bool FumeroTV::update_target_level( void )
 {
  bool TLchgd = false;
 
- const auto LwrBnd_ = read_lower_bound();
+ const auto LwrBnd_ = read_target();
  if( LwrBnd_ > LwrBnd ) {
   LwrBnd = LwrBnd_;
   TLchgd = true;
@@ -266,7 +267,8 @@ bool FumeroTV::update_target_level( void )
 
  if( LwrBnd == - Inf< FunctionValue >() )
   throw( std::logic_error(
-		  "FumeroTV::update_target_level: no lower bound is known" ) );
+		  "FumeroTV::update_target_level: no lower bound "
+		  "and no cutoff is known" ) );
 
  const Index eta1 = read_int_par( SubGradSolver::intFumeroEta1 );
  const Index eta2 = read_int_par( SubGradSolver::intFumeroEta2 );

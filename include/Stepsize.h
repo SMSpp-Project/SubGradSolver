@@ -283,6 +283,16 @@ class Stepsize
  /// the best known (possibly conditional) lower bound, - INF if none
  [[nodiscard]] FunctionValue read_lower_bound( void ) const;
 
+ /// the target of the level: the lower bound, or the cutoff if larger
+ /** The largest between read_lower_bound() and the cutoff on the value of
+  * a point [see dblLwCutOff and dblUpCutOff in SubGradSolver.h], - INF if
+  * neither is known. The cutoff is the value that the caller is content
+  * with (in a branch-and-bound, the value of the incumbent, which bounds a
+  * Lagrangian dual): if it is below the optimal value it is a valid level,
+  * and if it is above it the method stops with kCutOff once it reaches it.
+  * It is never a certified bound. */
+ [[nodiscard]] FunctionValue read_target( void ) const;
+
  /// the (estimate of the) Lipschitz constant of the function
  [[nodiscard]] FunctionValue read_Lipschitz( void ) const;
 

@@ -14,7 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   moves the certified lower bound by lo rather than dropping it, so that a
   value within the accuracy of the bound so kept stops the next call
 
+- `Stepsize::read_target()`: the level of `Polyak`, `FumeroTV` and `ColorTV`
+  is never below the best lower bound or the cutoff on the value of a point
+  (`dblLwCutOff` for a convex function, `dblUpCutOff` for a concave one),
+  whichever is larger, so that `Polyak` and `FumeroTV` also work without a
+  lower bound when the caller gives the cutoff (in a branch-and-bound, the
+  value of the incumbent); the cutoff is never a certified bound
+
 ### Changed
+
+- the method stalls (`kLowPrecision`) when the stepsize stays below 1e-8
+  times `dbltStar` for 100 consecutive iterations in which the best value
+  does not decrease by a relative 1e-6: an improvement restarts the count,
+  so that a method whose first steps are tiny because the start is far
+  from the optimum in scale is no longer stopped while it improves
 
 - the makefiles give the shared library of the module by default, a DLL on
   Windows, as CMake does, and its objects with `SMSppSTATIC` [see

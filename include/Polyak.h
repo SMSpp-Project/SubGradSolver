@@ -57,10 +57,12 @@ namespace SMSpp_di_unipi_it
 /// the Polyak target value stepsize rule
 /** The class Polyak implements a target value stepsize rule whose
  * \f$ \beta_i = \beta \f$ is constant (the parameter dblPolyakBeta of
- * SubGradSolver) and whose level \f$ f^{lev}_i \f$ is the best known lower
- * bound on the function, which therefore must be finite: the bound is the
- * (possibly conditional) valid bound of the Block, or the sum of those of
- * the components [see SubGradSolver]. The rule is the one with the
+ * SubGradSolver) and whose level \f$ f^{lev}_i \f$ is the target of the
+ * Stepsize [see Stepsize::read_target()], which therefore must be finite:
+ * the best known lower bound on the function, i.e., the (possibly
+ * conditional) valid bound of the Block or the sum of those of the
+ * components [see SubGradSolver], or the cutoff on the value of a point if
+ * larger. The rule is the one with the
  * strongest convergence properties when the bound is the optimal value, and
  * it can be quite slow when it is not tight. */
 
@@ -93,7 +95,7 @@ class Polyak : public Stepsize
 /*-------------------- METHODS FOR STEPSIZE COMPUTATION --------------------*/
 /*--------------------------------------------------------------------------*/
 
- /// sets \f$ \beta \f$ and the level; throws if no lower bound is known
+ /// sets \f$ \beta \f$ and the level; throws if no target is known
  void new_step( void ) override;
 
 /*--------------------------------------------------------------------------*/
