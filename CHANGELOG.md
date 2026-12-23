@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - bit 2 of `intResetAlg`: a component whose change is only known to lie in
   an interval [ lo , hi ] at every point [see `FunctionMod::shift_lower()`]
   moves the certified lower bound by lo rather than dropping it, so that a
-  value within the accuracy of the bound so kept stops the next call
+  value within the accuracy of the bound so kept stops the next call; on by
+  default [see Changed]
 
 - `Stepsize::read_target()`: the level of `Polyak`, `FumeroTV` and `ColorTV`
   is never below the best lower bound or the cutoff on the value of a point
@@ -28,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   does not decrease by a relative 1e-6: an improvement restarts the count,
   so that a method whose first steps are tiny because the start is far
   from the optimum in scale is no longer stopped while it improves
+
+- the default of `intResetAlg` is 4 (since SMS++ 0.9.0), i.e., bit 2 on, so
+  that the certified lower bound is kept through a change known in an
+  interval unless asked otherwise; 0 gives back the previous behaviour
 
 - the makefiles give the shared library of the module by default, a DLL on
   Windows, as CMake does, and its objects with `SMSppSTATIC` [see

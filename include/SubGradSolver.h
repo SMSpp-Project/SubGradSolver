@@ -354,7 +354,7 @@ class SubGradSolver : public CDASolver
   * - intSeed [0]: the seed of the random shuffle of the components in the
   *   incremental variant
   *
-  * - intResetAlg [0]: what is reset at the beginning of each compute()
+  * - intResetAlg [4]: what is reset at the beginning of each compute()
   *   after the first, coded bit-wise: bit 0 for the rules (as after a
   *   change of the function), bit 1 for the stability center, which is
   *   then read from the value of the ColVariable; bit 2 is about what a
@@ -362,7 +362,9 @@ class SubGradSolver : public CDASolver
   *   known to lie in an interval [ lo , hi ] at every point [see
   *   FunctionMod::shift_lower()] moves the certified lower bound by lo
   *   rather than dropping it, so that a value within the accuracy of the
-  *   bound so kept stops the next call
+  *   bound so kept stops the next call (bit 0, which resets the rules,
+  *   drops it at the start of the call all the same). The default 4 has
+  *   bit 2 alone
   *
   * - intPrimalRec [0]: the convex combination of linearizations that is
   *   kept in the global pools for the primal recovery [see

@@ -127,7 +127,7 @@ static const std::vector< int > SGS_dflt_int_par = {
  1 ,    // intScheme
  1 ,    // intKeepHat
  0 ,    // intSeed
- 0 ,    // intResetAlg
+ 4 ,    // intResetAlg
  0 ,    // intPrimalRec
  1 ,    // intColorGreen
  400 ,  // intColorYellow
