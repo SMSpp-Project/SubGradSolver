@@ -342,7 +342,8 @@ class SubGradSolver : public CDASolver
   * - intScheme [1]: the convergence scheme, coded bit-wise: bit 0 says
   *   whether the *safe rule* is used, bit 1 whether the scheme is
   *   *stepsize-restricted* (the stepsize is computed after the direction,
-  *   and the safe rule bounds it by the deflection coefficient) or
+  *   and the safe rule bounds it by the deflection coefficient, or without
+  *   a Deflection by Stepsize::get_max_beta_undeflected()) or
   *   *deflection-restricted* (the stepsize is computed first, and the safe
   *   rule bounds the deflection coefficient by it); without a Deflection
   *   the scheme is always stepsize-restricted
@@ -389,7 +390,7 @@ class SubGradSolver : public CDASolver
   * - intPDAverage [1]: simple (1) or weighted (0) averages in PrimalDual
   *   [see PrimalDual.h]
   *
-  * - intPolyakHalve [0]: if positive, the number of consecutive iterations
+  * - intPolyakHalve [100]: if positive, the number of consecutive iterations
   *   in which the best value does not decrease (by a relative 1e-6) after
   *   which Polyak halves its \f$ \beta \f$, which starts from
   *   dblPolyakBeta; with 0, \f$ \beta \f$ is constant [see Polyak.h] */
@@ -437,10 +438,11 @@ class SubGradSolver : public CDASolver
   *   constant in the stepsize of the incremental variant, and the factor F
   *   of PrimalDual
   *
-  * - dblPolyakBeta [1e-2]: the factor \f$ \beta \f$ of Polyak, the
+  * - dblPolyakBeta [1.99]: the factor \f$ \beta \f$ of Polyak, the
   *   initial one if intPolyakHalve is positive; in the stepsize-restricted
   *   scheme with the safe rule [see intScheme], \f$ \beta \f$ is bounded
-  *   by the deflection coefficient, i.e., by 1 without a Deflection
+  *   by the deflection coefficient, and without a Deflection by
+  *   Stepsize::get_max_beta_undeflected(), i.e., by 2 for Polyak
   *
   * - dblColorBeta0 [1]: the initial \f$ \beta \f$ of ColorTV
   *

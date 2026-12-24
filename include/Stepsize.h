@@ -220,6 +220,19 @@ class Stepsize
   return( Beta );
   }
 
+/*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
+ /// returns the largest beta that the safe rule allows without Deflection
+ /** Returns the bound on \f$ \beta_i \f$ that the safe rule of
+  * SubGradSolver imposes when there is no Deflection, i.e., the deflection
+  * coefficient \f$ \alpha_i = 1 \f$ by default; a rule that converges for
+  * \f$ \beta_i \in ( 0 , 2 ) \f$ along the subgradient, as Polyak does,
+  * returns 2 instead. With a Deflection the bound is always
+  * \f$ \alpha_i \f$. */
+
+ [[nodiscard]] virtual FunctionValue get_max_beta_undeflected( void ) const {
+  return( 1 );
+  }
+
 /*--------------------------------------------------------------------------*/
 /*------------- METHODS FOR ADDING / REMOVING / CHANGING DATA --------------*/
 /*--------------------------------------------------------------------------*/
@@ -228,7 +241,8 @@ class Stepsize
  /** Changes the maximum value of \f$ \beta_i \f$ of a target value rule,
   * which is how SubGradSolver implements the safe rule of the
   * stepsize-restricted scheme, by passing the deflection coefficient
-  * \f$ \alpha_i \f$. */
+  * \f$ \alpha_i \f$, or get_max_beta_undeflected() if there is no
+  * Deflection. */
 
  virtual void set_max_beta( FunctionValue alpha ) { MaxBeta = alpha; }
 

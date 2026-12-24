@@ -68,18 +68,27 @@ namespace SMSpp_di_unipi_it
  * lower bound on the function, i.e., the (possibly conditional) valid bound
  * of the Block or the sum of those of the components [see SubGradSolver],
  * or the cutoff on the value of a point if larger. With the parameter
- * intPolyakHalve of SubGradSolver at 0 (the default), \f$ \beta_i = \beta
- * \f$ is constant (the parameter dblPolyakBeta); the rule is then the one
- * with the strongest convergence properties when the level is the optimal
- * value, and it can be quite slow when it is not tight. With intPolyakHalve
- * = N > 0, \f$ \beta_i \f$ starts from dblPolyakBeta and is halved
+ * intPolyakHalve of SubGradSolver at N > 0 (by default, N = 100),
+ * \f$ \beta_i \f$ starts from dblPolyakBeta (by default, 1.99) and is halved
  * whenever the best value has not decreased (by a relative 1e-6) for N
  * consecutive iterations, the count restarting after each halving and each
  * improvement, as in the rule of Held, Wolfe and Crowder (in the form given
  * by Fisher, who starts from \f$ \beta = 2 \f$): this is meant for a level
  * below the optimal value (in a branch-and-bound, the incumbent), with
  * which a constant \f$ \beta \f$ makes the iterates wander in a band
- * around the optimal set whose width grows with \f$ \beta \f$. */
+ * around the optimal set whose width grows with \f$ \beta \f$; the
+ * default starts just below 2, since with a level equal to the optimal
+ * value a \f$ \beta \f$ at 2 makes each step a reflection, which brings
+ * the iterate closer to the optimal set by a factor of only
+ * \f$ \beta ( 2 - \beta ) \f$ while the value keeps improving, so that
+ * no halving happens. With
+ * intPolyakHalve at 0, \f$ \beta_i = \beta \f$ is constant; the rule is
+ * then the one with the strongest convergence properties when the level is
+ * the optimal value, and it can be quite slow when it is not tight. Along
+ * the subgradient (i.e., without a Deflection) the rule converges for any
+ * \f$ \beta \in ( 0 , 2 ) \f$ (Polyak, 1969), hence the safe rule of
+ * SubGradSolver bounds \f$ \beta_i \f$ by 2 rather than 1 [see
+ * get_max_beta_undeflected()]. */
 
 class Polyak : public Stepsize
 {
@@ -114,6 +123,13 @@ class Polyak : public Stepsize
  /// sets \f$ \beta \f$ (possibly halved) and the level; throws if no
  /// target is known
  void new_step( void ) override;
+
+/*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
+ /// along the subgradient, the rule converges for any beta in ( 0 , 2 )
+
+ [[nodiscard]] FunctionValue get_max_beta_undeflected( void ) const override {
+  return( 2 );
+  }
 
 /*--------------------------------------------------------------------------*/
 /*-------------------- PROTECTED PART OF THE CLASS -------------------------*/

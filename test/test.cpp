@@ -53,7 +53,7 @@
  *   bound is known; it is solved by the SubGradSolver of SGBSCfg-far.txt:
  *   ColorTV without deflection, whose first steps are tiny but improve the
  *   value, so that the method must not stall, and Polyak (with a constant
- *   \f$ \beta \f$, and from \f$ \beta = 2 \f$ halved when the value does
+ *   \f$ \beta \f$, and from \f$ \beta = 1.99 \f$ halved when the value does
  *   not improve) and FumeroTV, which take the cutoff on the value of a
  *   point as their level. As ColorTV without deflection converges slowly
  *   on the kink once it has reached the scale of the optimum, a

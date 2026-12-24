@@ -15,12 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value within the accuracy of the bound so kept stops the next call; on by
   default [see Changed]
 
-- `intPolyakHalve` [0]: if positive, `Polyak` halves its beta, which starts
-  from `dblPolyakBeta`, after that many consecutive iterations in which the
-  best value does not decrease by a relative 1e-6, as in the rule of Held,
-  Wolfe and Crowder; it is meant for a level below the optimal value (in a
-  branch-and-bound, the incumbent), with which a constant beta makes the
-  iterates wander around the optimal set
+- `intPolyakHalve` [100]: if positive, `Polyak` halves its beta, which
+  starts from `dblPolyakBeta`, after that many consecutive iterations in
+  which the best value does not decrease by a relative 1e-6, as in the rule
+  of Held, Wolfe and Crowder; it is meant for a level below the optimal
+  value (in a branch-and-bound, the incumbent), with which a constant beta
+  makes the iterates wander around the optimal set; 0 keeps beta constant
+
+- `Stepsize::get_max_beta_undeflected()`: the bound that the safe rule puts
+  on beta when there is no `Deflection`, 1 by default and 2 for `Polyak`,
+  which converges for any beta in ( 0 , 2 ) along the subgradient
 
 - `Stepsize::read_target()`: the level of `Polyak`, `FumeroTV` and `ColorTV`
   is never below the best lower bound or the cutoff on the value of a point
@@ -30,6 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value of the incumbent); the cutoff is never a certified bound
 
 ### Changed
+
+- the default of `dblPolyakBeta` is 1.99 (it was 1e-2), halved by
+  `intPolyakHalve`; a constant beta is given by `intPolyakHalve` 0 and the
+  beta wanted
+
+- without a `Deflection`, the safe rule bounds beta by
+  `Stepsize::get_max_beta_undeflected()` rather than by 1, so that `Polyak`
+  can start from beta = 1.99 with the default `intScheme`; the other rules are
+  bounded by 1 as before
 
 - the method stalls (`kLowPrecision`) when the stepsize stays below 1e-8
   times `dbltStar` for 100 consecutive iterations in which the best value

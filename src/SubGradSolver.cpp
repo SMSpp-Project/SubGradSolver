@@ -137,7 +137,7 @@ static const std::vector< int > SGS_dflt_int_par = {
  5 ,    // intFumeroEta2
  100 ,  // intVolumeTauIter
  1 ,    // intPDAverage
- 0      // intPolyakHalve
+ 100    // intPolyakHalve
  };
 
 static const std::vector< double > SGS_dflt_dbl_par = {
@@ -145,7 +145,7 @@ static const std::vector< double > SGS_dflt_dbl_par = {
  0 ,     // dblNZEps
  0 ,     // dblIncrFactor
  1 ,     // dblLipFactor
- 1e-2 ,  // dblPolyakBeta
+ 1.99 ,  // dblPolyakBeta
  1 ,     // dblColorBeta0
  1 ,     // dblFumeroBeta0
  1e-4 ,  // dblFumeroSigmaMin
@@ -2218,7 +2218,8 @@ void SubGradSolver::save_dir( void )
   step = stepsize->get_stepsize( InnIter );
 
   if( f_scheme & SafeRULE ) {
-   stepsize->set_max_beta( alpha );
+   stepsize->set_max_beta( deflection ? alpha :
+			   stepsize->get_max_beta_undeflected() );
    step = stepsize->get_stepsize( InnIter );
    }
   }
