@@ -67,6 +67,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- the active lock on the queue of the `Modification` that
+  `process_outstanding_Modification()` takes is given back also when the
+  flattening of the queue under it throws (say, the `std::bad_alloc` of a
+  `push_back()`), by a scoped lock, while it was left held and every later
+  `add_Modification()` spun forever
+
 - the Doxygen of `Volume` says that the stepsize of its deflection is the
   latest one, nu_i in the deflection-restricted scheme
 

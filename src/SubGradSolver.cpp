@@ -57,6 +57,33 @@
 
 using namespace SMSpp_di_unipi_it;
 
+/*--------------------------------------------------------------------------*/
+
+namespace {
+
+/// a scoped active lock on f_mod_lock
+/** It spins on the flag until it sets it and clears it when it is destroyed,
+ * so that the flag is given back however the scope is left, also by an
+ * exception (say, the std::bad_alloc of a push_back()). */
+
+class ModLock {
+ public:
+  explicit ModLock( std::atomic_flag & flag ) : f_flag( flag ) {
+   while( f_flag.test_and_set( std::memory_order_acquire ) )
+    ;
+   }
+
+  ModLock( const ModLock & ) = delete;
+  ModLock & operator=( const ModLock & ) = delete;
+
+  ~ModLock() { f_flag.clear( std::memory_order_release ); }
+
+ private:
+  std::atomic_flag & f_flag;  ///< the flag that is held
+ };
+
+}  // end( anonymous namespace )
+
 using Index = SubGradSolver::Index;
 using VarValue = SubGradSolver::VarValue;
 using Vec_VarValue = SubGradSolver::Vec_VarValue;
@@ -1548,15 +1575,14 @@ bool SubGradSolver::process_outstanding_Modification( void )
     v_mod_tmp.push_back( mod );
    };
 
- while( f_mod_lock.test_and_set( std::memory_order_acquire ) )
-  ;  // try to acquire lock, spin on failure
+ {
+  ModLock lck( f_mod_lock );  // also if flatten() throws
 
- for( const auto & mod : v_mod )
-  flatten( mod );
+  for( const auto & mod : v_mod )
+   flatten( mod );
 
- v_mod.clear();
-
- f_mod_lock.clear( std::memory_order_release );  // release lock
+  v_mod.clear();
+  }
 
  // classify them: a change of the set of ColVariable or of their bounds
  // requires to read the structure again, a change of a function makes all
