@@ -108,7 +108,7 @@ static const std::vector< std::string > SGS_int_pars_str = {
  "intProjection" , "intScheme" , "intKeepHat" , "intSeed" , "intResetAlg" ,
  "intPrimalRec" , "intColorGreen" , "intColorYellow" , "intColorRed" ,
  "intFumeroR1" , "intFumeroEta1" , "intFumeroEta2" , "intVolumeTauIter" ,
- "intPDAverage"
+ "intPDAverage" , "intPolyakHalve"
  };
 
 static const std::vector< std::string > SGS_dbl_pars_str = {
@@ -136,7 +136,8 @@ static const std::vector< int > SGS_dflt_int_par = {
  5 ,    // intFumeroEta1
  5 ,    // intFumeroEta2
  100 ,  // intVolumeTauIter
- 1      // intPDAverage
+ 1 ,    // intPDAverage
+ 0      // intPolyakHalve
  };
 
 static const std::vector< double > SGS_dflt_dbl_par = {
@@ -175,7 +176,8 @@ SGS_int_pars_map = {
  { "intFumeroEta1" , SubGradSolver::intFumeroEta1 } ,
  { "intFumeroEta2" , SubGradSolver::intFumeroEta2 } ,
  { "intVolumeTauIter" , SubGradSolver::intVolumeTauIter } ,
- { "intPDAverage" , SubGradSolver::intPDAverage }
+ { "intPDAverage" , SubGradSolver::intPDAverage } ,
+ { "intPolyakHalve" , SubGradSolver::intPolyakHalve }
  };
 
 static const std::map< std::string , ThinComputeInterface::idx_type >
@@ -1237,8 +1239,8 @@ int SubGradSolver::compute( bool changedvars )
 
    if( step <= SmallStep * tStar ) {
     if( ++CSmallStep > ( NItIncr ? MaxSmallStep * NFun : MaxSmallStep ) ) {
-     SGLOG( 0 , "SubGradSolver: the stepsize stays tiny and the value does not "
-	    "improve" << std::endl );
+     SGLOG( 0 , "SubGradSolver: the stepsize stays tiny and the value "
+	    "does not improve" << std::endl );
      Result = kLowPrecision;
      break;
      }

@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value within the accuracy of the bound so kept stops the next call; on by
   default [see Changed]
 
+- `intPolyakHalve` [0]: if positive, `Polyak` halves its beta, which starts
+  from `dblPolyakBeta`, after that many consecutive iterations in which the
+  best value does not decrease by a relative 1e-6, as in the rule of Held,
+  Wolfe and Crowder; it is meant for a level below the optimal value (in a
+  branch-and-bound, the incumbent), with which a constant beta makes the
+  iterates wander around the optimal set
+
 - `Stepsize::read_target()`: the level of `Polyak`, `FumeroTV` and `ColorTV`
   is never below the best lower bound or the cutoff on the value of a point
   (`dblLwCutOff` for a convex function, `dblUpCutOff` for a concave one),

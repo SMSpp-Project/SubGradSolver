@@ -248,6 +248,7 @@ class SubGradSolver : public CDASolver
   intFumeroEta2 ,      ///< FumeroTV: failures in phase one
   intVolumeTauIter ,   ///< Volume: iterations between checks of tau
   intPDAverage ,       ///< PrimalDual: simple (1) or weighted (0) averages
+  intPolyakHalve ,     ///< Polyak: iterations without improvement to halve
   intLastParSGS        ///< first allowed parameter value for derived classes
   };
 
@@ -386,7 +387,12 @@ class SubGradSolver : public CDASolver
   *   \f$ \tau \f$ in Volume [see Volume.h]
   *
   * - intPDAverage [1]: simple (1) or weighted (0) averages in PrimalDual
-  *   [see PrimalDual.h] */
+  *   [see PrimalDual.h]
+  *
+  * - intPolyakHalve [0]: if positive, the number of consecutive iterations
+  *   in which the best value does not decrease (by a relative 1e-6) after
+  *   which Polyak halves its \f$ \beta \f$, which starts from
+  *   dblPolyakBeta; with 0, \f$ \beta \f$ is constant [see Polyak.h] */
 
  void set_par( idx_type par , int value ) override;
 
@@ -431,7 +437,10 @@ class SubGradSolver : public CDASolver
   *   constant in the stepsize of the incremental variant, and the factor F
   *   of PrimalDual
   *
-  * - dblPolyakBeta [1e-2]: the factor \f$ \beta \f$ of Polyak
+  * - dblPolyakBeta [1e-2]: the factor \f$ \beta \f$ of Polyak, the
+  *   initial one if intPolyakHalve is positive; in the stepsize-restricted
+  *   scheme with the safe rule [see intScheme], \f$ \beta \f$ is bounded
+  *   by the deflection coefficient, i.e., by 1 without a Deflection
   *
   * - dblColorBeta0 [1]: the initial \f$ \beta \f$ of ColorTV
   *

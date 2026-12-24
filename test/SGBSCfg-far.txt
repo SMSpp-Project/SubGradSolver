@@ -1,13 +1,14 @@
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - -  SGBSCfg-far.txt  - - - - - - - - - - - - - - -
 #
-# The BlockSolverConfig of the case P7 of the unit test, whose function is
-# 0 at the start and whose optimal value is far from 0 in scale: ColorTV
+# The BlockSolverConfig of the case P7 of the unit test, whose function is 0
+# at the start and whose optimal value is far from 0 in scale: ColorTV
 # without deflection, which must not stall while it improves, and Polyak
-# and FumeroTV, which have no lower bound and take the cutoff on the value
-# of a point (dblLwCutOff, the optimal value of P7) as the target of their
-# level. The ComputeConfig of each SubGradSolver is SGCfg.txt, of which the
-# variants only override what changes.
+# (with a constant beta, and from beta = 2 halved when the value does not
+# improve) and FumeroTV, which have no lower bound and take the cutoff on the
+# value of a point (dblLwCutOff, the optimal value of P7) as the target of
+# their level. The ComputeConfig of each SubGradSolver is SGCfg.txt, of which
+# the variants only override what changes.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -16,15 +17,16 @@ BlockSolverConfig     # exact type of the Configuration object
 
 1  # the BlockSolverConfig is a "differential" one
 
-4  # number of (the names of) Solver in this BlockSolverConfig
+5  # number of (the names of) Solver in this BlockSolverConfig
 
 # now all the names of the Solver - - - - - - - - - - - - - - - - - - - - - -
 SubGradSolver  # 1st: ColorTV, no deflection
 SubGradSolver  # 2nd: Polyak, no deflection, with the cutoff
-SubGradSolver  # 3rd: FumeroTV + Volume, with the cutoff
-SubGradSolver  # 4th: ColorTV + Volume
+SubGradSolver  # 3rd: Polyak halved from 2, no deflection, with the cutoff
+SubGradSolver  # 4th: FumeroTV + Volume, with the cutoff
+SubGradSolver  # 5th: ColorTV + Volume
 
-4  # number of ComputeConfig in this BlockSolverConfig
+5  # number of ComputeConfig in this BlockSolverConfig
 
 # now all the ComputeConfig - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -105,7 +107,47 @@ strDeflection none
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 3rd: FumeroTV + Volume, with the cutoff
+# 3rd: Polyak halved from 2, no deflection, with the cutoff
+*SGCfg.txt +
+
+1  # f_diff == 1 ==> only the entries below are changed
+
+1  # number of integer parameters
+
+# now all the integer parameters
+intPolyakHalve 20   # beta halved after 20 iterations without improvement
+
+2  # number of double parameters
+
+# now all the double parameters
+dblLwCutOff   -1e8  # the optimal value of P7
+dblPolyakBeta 2     # the initial beta
+
+2  # number of string parameters
+
+# now all the string parameters
+strStepsize   Polyak
+strDeflection none
+
+0  # number of vector-of-int parameters
+
+# now all the vector-of-int parameters
+# [none]
+
+0  # number of vector-of-double parameters
+
+# now all the vector-of-double parameters
+# [none]
+
+0  # number of vector-of-string parameters
+
+# now all the vector-of-string parameters
+# [none]
+
+# pointer to the "extra" Configuration
+*  # [none]
+
+# 4th: FumeroTV + Volume, with the cutoff
 *SGCfg.txt +
 
 1  # f_diff == 1 ==> only the entries below are changed
@@ -143,7 +185,7 @@ strStepsize FumeroTV
 # pointer to the "extra" Configuration
 *  # [none]
 
-# 4th: the base one
+# 5th: the base one
 *SGCfg.txt
 
 # end of BlockSolverConfig - - - - - - - - - - - - - - - - - - - - - - - - -

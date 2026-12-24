@@ -4,11 +4,18 @@
 /** @file
  * Definition of the class Polyak, which implements the Stepsize interface
  * [see Stepsize.h] with the simplest target value stepsize rule, whose
- * factor \f$ \beta \f$ is constant and whose level is the best known lower
- * bound on the function. For details see
+ * factor \f$ \beta \f$ is constant (or halved when the value does not
+ * improve) and whose level is the best known lower bound on the function.
+ * For details see
  *
  *  B.T. Polyak. "Minimization of unsmooth functionals"
  *  Zh. Vychisl. Mat. Fiz. 9(3), 509-521, 1969
+ *
+ *  M. Held, P. Wolfe, H.P. Crowder. "Validation of subgradient
+ *  optimization" Mathematical Programming 6, 62-88, 1974
+ *
+ *  M.L. Fisher. "The Lagrangian relaxation method for solving integer
+ *  programming problems" Management Science 27(1), 1-18, 1981
  *
  * \author Antonio Frangioni \n
  *         Dipartimento di Informatica \n
@@ -55,16 +62,24 @@ namespace SMSpp_di_unipi_it
 /*---------------------------- CLASS Polyak --------------------------------*/
 /*--------------------------------------------------------------------------*/
 /// the Polyak target value stepsize rule
-/** The class Polyak implements a target value stepsize rule whose
- * \f$ \beta_i = \beta \f$ is constant (the parameter dblPolyakBeta of
- * SubGradSolver) and whose level \f$ f^{lev}_i \f$ is the target of the
- * Stepsize [see Stepsize::read_target()], which therefore must be finite:
- * the best known lower bound on the function, i.e., the (possibly
- * conditional) valid bound of the Block or the sum of those of the
- * components [see SubGradSolver], or the cutoff on the value of a point if
- * larger. The rule is the one with the
- * strongest convergence properties when the bound is the optimal value, and
- * it can be quite slow when it is not tight. */
+/** The class Polyak implements a target value stepsize rule whose level
+ * \f$ f^{lev}_i \f$ is the target of the Stepsize [see
+ * Stepsize::read_target()], which therefore must be finite: the best known
+ * lower bound on the function, i.e., the (possibly conditional) valid bound
+ * of the Block or the sum of those of the components [see SubGradSolver],
+ * or the cutoff on the value of a point if larger. With the parameter
+ * intPolyakHalve of SubGradSolver at 0 (the default), \f$ \beta_i = \beta
+ * \f$ is constant (the parameter dblPolyakBeta); the rule is then the one
+ * with the strongest convergence properties when the level is the optimal
+ * value, and it can be quite slow when it is not tight. With intPolyakHalve
+ * = N > 0, \f$ \beta_i \f$ starts from dblPolyakBeta and is halved
+ * whenever the best value has not decreased (by a relative 1e-6) for N
+ * consecutive iterations, the count restarting after each halving and each
+ * improvement, as in the rule of Held, Wolfe and Crowder (in the form given
+ * by Fisher, who starts from \f$ \beta = 2 \f$): this is meant for a level
+ * below the optimal value (in a branch-and-bound, the incumbent), with
+ * which a constant \f$ \beta \f$ makes the iterates wander in a band
+ * around the optimal set whose width grows with \f$ \beta \f$. */
 
 class Polyak : public Stepsize
 {
@@ -79,7 +94,8 @@ class Polyak : public Stepsize
 /*--------------------------------------------------------------------------*/
 
  /// constructor: takes the SubGradSolver using the rule
- explicit Polyak( SubGradSolver * slvr = nullptr ) : Stepsize( slvr ) {}
+ explicit Polyak( SubGradSolver * slvr = nullptr )
+  : Stepsize( slvr ) , NoImpr( 0 ) , FiRef( Inf< FunctionValue >() ) {}
 
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
 
@@ -95,7 +111,8 @@ class Polyak : public Stepsize
 /*-------------------- METHODS FOR STEPSIZE COMPUTATION --------------------*/
 /*--------------------------------------------------------------------------*/
 
- /// sets \f$ \beta \f$ and the level; throws if no target is known
+ /// sets \f$ \beta \f$ (possibly halved) and the level; throws if no
+ /// target is known
  void new_step( void ) override;
 
 /*--------------------------------------------------------------------------*/
@@ -111,6 +128,14 @@ class Polyak : public Stepsize
 /*--------------------------------------------------------------------------*/
 
  private:
+
+/*--------------------------------------------------------------------------*/
+/*----------------------- PRIVATE DATA STRUCTURES  -------------------------*/
+/*--------------------------------------------------------------------------*/
+
+ Index NoImpr;         ///< iterations without improvement since the count
+                       ///< last restarted
+ FunctionValue FiRef;  ///< the best value when the count last restarted
 
  SMSpp_insert_in_factory_h;
 

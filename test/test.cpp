@@ -52,12 +52,14 @@
  *   optimal value is \f$ - 10^8 \f$ at \f$ x = 10^4 \f$, and no lower
  *   bound is known; it is solved by the SubGradSolver of SGBSCfg-far.txt:
  *   ColorTV without deflection, whose first steps are tiny but improve the
- *   value, so that the method must not stall, and Polyak and FumeroTV,
- *   which take the cutoff on the value of a point as their level. As
- *   ColorTV without deflection converges slowly on the kink once it has
- *   reached the scale of the optimum, a SubGradSolver that does not stop
- *   with kOK is only required to be within 5e-2 of it here, which is far
- *   from where it would be if it stalled at the start.
+ *   value, so that the method must not stall, and Polyak (with a constant
+ *   \f$ \beta \f$, and from \f$ \beta = 2 \f$ halved when the value does
+ *   not improve) and FumeroTV, which take the cutoff on the value of a
+ *   point as their level. As ColorTV without deflection converges slowly
+ *   on the kink once it has reached the scale of the optimum, a
+ *   SubGradSolver that does not stop with kOK is only required to be
+ *   within 5e-2 of it here, which is far from where it would be if it
+ *   stalled at the start.
  *
  * For each SubGradSolver and problem, the value of the point found must be
  * within the relative tolerance 1e-3 of the optimum if the status is kOK,

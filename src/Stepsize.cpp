@@ -34,6 +34,7 @@
 
 #include "SubGradSolver.h"
 
+#include <algorithm>
 #include <cmath>
 
 /*--------------------------------------------------------------------------*/
@@ -60,13 +61,36 @@ void Polyak::format( void )
 {
  Stepsize::format();
  Beta = read_dbl_par( SubGradSolver::dblPolyakBeta );
+ NoImpr = 0;
+ FiRef = Inf< FunctionValue >();
  }
 
 /*--------------------------------------------------------------------------*/
 
 void Polyak::new_step( void )
 {
- Beta = read_dbl_par( SubGradSolver::dblPolyakBeta );
+ // the improvement that restarts the count, as in the stall test of
+ // SubGradSolver
+ static constexpr FunctionValue SmallImpr = 1e-6;
+
+ const int N = read_int_par( SubGradSolver::intPolyakHalve );
+ if( N <= 0 )
+  Beta = read_dbl_par( SubGradSolver::dblPolyakBeta );
+ else {
+  const auto FiB = read_Fi_best();
+  if( ( FiB < Inf< FunctionValue >() ) &&
+      ( ( FiRef == Inf< FunctionValue >() ) ||
+	( FiB < FiRef - SmallImpr * std::max( std::abs( FiRef ) ,
+					      FunctionValue( 1 ) ) ) ) ) {
+   FiRef = FiB;
+   NoImpr = 0;
+   }
+  else
+   if( ++NoImpr >= Index( N ) ) {
+    Beta /= 2;
+    NoImpr = 0;
+    }
+  }
 
  update_target_level();
 
