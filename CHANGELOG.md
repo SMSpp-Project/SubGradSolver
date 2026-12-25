@@ -67,6 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `compute()` and `get_var_solution()` look whether there are outstanding
+  `Modification` under the active lock of the queue, while the threads that
+  push into it raced with the read
+
 - the active lock on the queue of the `Modification` that
   `process_outstanding_Modification()` takes is given back also when the
   flattening of the queue under it throws (say, the `std::bad_alloc` of a

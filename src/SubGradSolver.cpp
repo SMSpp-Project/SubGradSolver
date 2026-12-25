@@ -82,6 +82,14 @@ class ModLock {
   std::atomic_flag & f_flag;  ///< the flag that is held
  };
 
+/// true if the queue of the Modification, guarded by the flag, is not empty
+
+bool mod_pending( std::atomic_flag & flag , const Lst_sp_Mod & mods )
+{
+ ModLock lck( flag );
+ return( ! mods.empty() );
+ }
+
 }  // end( anonymous namespace )
 
 using Index = SubGradSolver::Index;
@@ -1094,7 +1102,7 @@ int SubGradSolver::compute( bool changedvars )
  // process the outstanding Modification - - - - - - - - - - - - - - - - - -
  // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
- if( ! v_mod.empty() ) {
+ if( mod_pending( f_mod_lock , v_mod ) ) {
   bool owned = f_Block->is_owned_by( f_id );
   if( ( ! owned ) && ( ! f_Block->read_lock() ) ) {
    Result = kBlockLocked;
@@ -1493,7 +1501,7 @@ bool SubGradSolver::is_var_feasible( void )
 void SubGradSolver::get_var_solution( Configuration * solc )
 {
  // a pending change of the ColVariable may have deleted some of them
- if( ! v_mod.empty() )
+ if( mod_pending( f_mod_lock , v_mod ) )
   process_outstanding_Modification();
 
  lambda_to_vars( FiBest < INF ? LambdaBest : LambdaBar );
