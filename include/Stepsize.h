@@ -34,6 +34,8 @@
 
 #include "C05Function.h"
 
+#include <shared_mutex>
+
 /*--------------------------------------------------------------------------*/
 /*----------------------------- NAMESPACE ----------------------------------*/
 /*--------------------------------------------------------------------------*/
@@ -130,11 +132,20 @@ class Stepsize
 				 SubGradSolver * slvr ) {
   const std::string classname_( SMSpp_classname_normalise(
 						 std::string( classname ) ) );
-  const auto it = f_factory().find( classname_ );
-  if( it == f_factory().end() )
+  // read under the lock of the factories, which a plugin being loaded by
+  // another thread may be writing [see SMSpp_factory_mutex()], and the
+  // object is constructed out of it
+  StepsizeFactory f;
+  {
+   std::shared_lock< std::shared_mutex > lock( SMSpp_factory_mutex() );
+   const auto it = f_factory().find( classname_ );
+   if( it != f_factory().end() )
+    f = it->second;
+   }
+  if( ! f )
    throw( std::invalid_argument( "Stepsize::new_Stepsize: " + classname +
 				 " not present in Stepsize factory" ) );
-  return( ( it->second )( slvr ) );
+  return( f( slvr ) );
   }
 
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/

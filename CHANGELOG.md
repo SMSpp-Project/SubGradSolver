@@ -67,6 +67,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Stepsize::new_Stepsize()` and `Deflection::new_Deflection()` read their
+  factories under the shared lock of the factories of SMS++
+  (`SMSpp_factory_mutex()`), as `new_Block()` and `new_Solver()` do, and
+  construct the object out of it, while before they read it with no lock,
+  racing with a plugin that registers a class in it, which a thread may be
+  loading meanwhile under the exclusive lock
+
 - `compute()` and `get_var_solution()` look whether there are outstanding
   `Modification` under the active lock of the queue, while the threads that
   push into it raced with the read
