@@ -61,32 +61,11 @@ using namespace SMSpp_di_unipi_it;
 
 namespace {
 
-/// a scoped active lock on f_mod_lock
-/** It spins on the flag until it sets it and clears it when it is destroyed,
- * so that the flag is given back however the scope is left, also by an
- * exception (say, the std::bad_alloc of a push_back()). */
-
-class ModLock {
- public:
-  explicit ModLock( std::atomic_flag & flag ) : f_flag( flag ) {
-   while( f_flag.test_and_set( std::memory_order_acquire ) )
-    ;
-   }
-
-  ModLock( const ModLock & ) = delete;
-  ModLock & operator=( const ModLock & ) = delete;
-
-  ~ModLock() { f_flag.clear( std::memory_order_release ); }
-
- private:
-  std::atomic_flag & f_flag;  ///< the flag that is held
- };
-
 /// true if the queue of the Modification, guarded by the flag, is not empty
 
 bool mod_pending( std::atomic_flag & flag , const Lst_sp_Mod & mods )
 {
- ModLock lck( flag );
+ FlagLock lck( flag );
  return( ! mods.empty() );
  }
 
@@ -1584,7 +1563,7 @@ bool SubGradSolver::process_outstanding_Modification( void )
    };
 
  {
-  ModLock lck( f_mod_lock );  // also if flatten() throws
+  FlagLock lck( f_mod_lock );  // also if flatten() throws
 
   for( const auto & mod : v_mod )
    flatten( mod );
