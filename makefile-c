@@ -11,13 +11,13 @@
 #                                                                            #
 #   Input:  $(CC)        = compiler command                                  #
 #           $(SW)        = compiler options                                  #
-#         $(SGSkSDR)  = the directory where SubGradSolver source is          #
-#        $(SGSkODR)  = the directory where the objects have to be put        #
+#           $(SGSkSDR)   = the directory where SubGradSolver source is       #
+#           $(SGSkODR)   = the directory where the objects have to be put    #
 #                                                                            #
-#   Output: $(SGSkOBJ)  = the final object(s) / library                      #
-#              $(SGSkLIB)  = external libraries + -L< libdirs >              #
-#          $(SGSkH)    = the .h files to include for SubGradSolver           #
-#              $(SGSkINC)  = the -I$( SubGradSolver directory )              #
+#   Output: $(SGSkOBJ)   = the final object(s) / library                     #
+#           $(SGSkLIB)   = external libraries + -L< libdirs >                #
+#           $(SGSkH)     = the .h files to include for SubGradSolver         #
+#           $(SGSkINC)   = the -I$( SubGradSolver directory )                #
 #                                                                            #
 #                             Antonio Frangioni                              #
 #                         Dipartimento di Informatica                        #
