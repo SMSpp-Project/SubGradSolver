@@ -68,6 +68,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `Stepsize::new_Stepsize()` and `Deflection::new_Deflection()` read their
+  factory by `SMSpp_find_or_load()` of SMS++, which loads the plugin that
+  registers a class that the program does not link, as the factories of the
+  core do, and `PrimalDual`, registered by hand in both, is recorded by
+  `SMSpp_record_class()`, so that the table of the plugin names it
+
+- `Stepsize::new_Stepsize()` and `Deflection::new_Deflection()` read their
   factories under the shared lock of the factories of SMS++
   (`SMSpp_factory_mutex()`), as `new_Block()` and `new_Solver()` do, and
   construct the object out of it, while before they read it with no lock,

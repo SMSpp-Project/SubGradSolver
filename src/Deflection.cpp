@@ -65,6 +65,7 @@ PrimalDual::_init::_init( void ) {
   boost::factory< PrimalDual * >();
  Deflection::f_factory()[ PrimalDual::_private_name() ] =
   boost::factory< PrimalDual * >();
+ SMSpp_record_class( PrimalDual::_private_name() );
  }
 
 PrimalDual::_init PrimalDual::_initializer;
