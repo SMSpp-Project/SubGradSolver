@@ -224,6 +224,7 @@ struct LagDual {
  std::vector< BoxConstraint > * box;  ///< their bounds, in inner
  AbstractBlock * inner;
  LagBFunction * lbf;
+ FRealObjective * iobj;  ///< the Objective of inner
  FRealObjective * robj;
 
  // the relaxed constraints a_i x + b_i <= 0
@@ -244,8 +245,8 @@ struct LagDual {
    ( *box )[ j ].set_rhs( 1 , eNoMod );
    cp.push_back( { & ( *x )[ j ] , c[ j ] } );
    }
-  auto iobj = new FRealObjective( inner ,
-				  new LinearFunction( std::move( cp ) ) );
+  iobj = new FRealObjective( inner ,
+			     new LinearFunction( std::move( cp ) ) );
   iobj->set_sense( Objective::eMin , eNoMod );
   inner->set_objective( iobj , eNoMod );
 
@@ -287,6 +288,7 @@ struct LagDual {
   robj->set_function( nullptr , eNoMod , true );
   delete root;
   delete robj;
+  delete iobj;  // after inner, which does not delete it
   delete y;
   delete box;
   delete x;

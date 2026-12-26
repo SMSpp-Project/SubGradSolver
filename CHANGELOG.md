@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `SubGradSolver_unit_test` deletes the `Objective` of the inner `Block`
+  of its Lagrangian Dual, which an `AbstractBlock` does not delete
+
 - `Stepsize::new_Stepsize()` and `Deflection::new_Deflection()` read their
   factory by `SMSpp_find_or_load()` of SMS++, which loads the plugin that
   registers a class that the program does not link, as the factories of the
