@@ -88,7 +88,29 @@ namespace SMSpp_di_unipi_it
  * the subgradient (i.e., without a Deflection) the rule converges for any
  * \f$ \beta \in ( 0 , 2 ) \f$ (Polyak, 1969), hence the safe rule of
  * SubGradSolver bounds \f$ \beta_i \f$ by 2 rather than 1 [see
- * get_max_beta_undeflected()]. */
+ * get_max_beta_undeflected()].
+ *
+ * The halvings make the steps summable, and therefore they can stop the
+ * iterates away from the optimal set; the parameter dblPolyakBetaMin of
+ * SubGradSolver gives \f$ \beta_i \f$ a floor \f$ \beta^{min}_i \f$,
+ * i.e., \f$ \beta_i \geq \beta^{min}_i \f$ at each iteration while
+ * intPolyakHalve is positive. A positive value is the floor itself; a
+ * negative value \f$ - c \f$ ties it to the accuracy required. In fact,
+ * with a level \f$ \delta \f$ below the optimal value \f$ f^* \f$ and
+ * a constant \f$ \beta \in ( 0 , 2 ) \f$, the best value gets
+ * (asymptotically) within \f$ f^* + \beta \delta / ( 2 - \beta ) \f$,
+ * and \f$ \delta \leq f^{best}_i - f^{lev}_i \f$; hence, with
+ * \f$ \varepsilon_i \f$ the error allowed on \f$ f^{best}_i \f$ by
+ * dblRelAcc and dblAbsAcc, the floor is
+ * \f[
+ *   \beta^{min}_i = \min\{ \, c \, \frac{ 2 \varepsilon_i }
+ *                    { f^{best}_i - f^{lev}_i + \varepsilon_i } \, , \,
+ *                    \beta_0 \, \}
+ * \f]
+ * (with \f$ \beta_0 \f$ = dblPolyakBeta), below which a halving no
+ * longer improves the accuracy that the band guarantees, while it slows the
+ * method. The floor rises as the best value approaches the level, and
+ * \f$ \beta_i \f$ with it. With 0 (the default) there is no floor. */
 
 class Polyak : public Stepsize
 {
@@ -144,6 +166,13 @@ class Polyak : public Stepsize
 /*--------------------------------------------------------------------------*/
 
  private:
+
+/*--------------------------------------------------------------------------*/
+/*-------------------------- PRIVATE METHODS -------------------------------*/
+/*--------------------------------------------------------------------------*/
+
+ /// the floor of beta given by dblPolyakBetaMin, Beta0 being dblPolyakBeta
+ [[nodiscard]] FunctionValue floor_beta( FunctionValue Beta0 ) const;
 
 /*--------------------------------------------------------------------------*/
 /*----------------------- PRIVATE DATA STRUCTURES  -------------------------*/

@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value (in a branch-and-bound, the incumbent), with which a constant beta
   makes the iterates wander around the optimal set; 0 keeps beta constant
 
+- `dblPolyakBetaMin` [0]: a floor below which `Polyak` never halves its
+  beta; a positive value is the floor itself, a negative value - c is c
+  times the beta 2 eps / ( FiBest - level + eps ) with which the band of
+  the best value around the optimal value is within the accuracy eps
+  required, never above `dblPolyakBeta`; the halvings alone make the steps
+  summable, and can therefore stop the iterates away from the optimal set;
+  0 gives no floor
+
 - `Stepsize::get_max_beta_undeflected()`: the bound that the safe rule puts
   on beta when there is no `Deflection`, 1 by default and 2 for `Polyak`,
   which converges for any beta in ( 0 , 2 ) along the subgradient

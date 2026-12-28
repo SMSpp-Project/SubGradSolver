@@ -129,7 +129,7 @@ static const std::vector< std::string > SGS_dbl_pars_str = {
  "dbltStar" , "dblNZEps" , "dblIncrFactor" , "dblLipFactor" , "dblPolyakBeta" ,
  "dblColorBeta0" , "dblFumeroBeta0" , "dblFumeroSigmaMin" ,
  "dblVolumeTauInit" , "dblVolumeTauMin" , "dblVolumeTauFactor" ,
- "dblVolumeM"
+ "dblVolumeM" , "dblPolyakBetaMin"
  };
 
 static const std::vector< std::string > SGS_str_pars_str = {
@@ -166,7 +166,8 @@ static const std::vector< double > SGS_dflt_dbl_par = {
  1 ,     // dblVolumeTauInit
  1e-4 ,  // dblVolumeTauMin
  0.5 ,   // dblVolumeTauFactor
- 0.1     // dblVolumeM
+ 0.1 ,   // dblVolumeM
+ 0       // dblPolyakBetaMin
  };
 
 static const std::vector< std::string > SGS_dflt_str_par = {
@@ -207,7 +208,8 @@ SGS_dbl_pars_map = {
  { "dblVolumeTauInit" , SubGradSolver::dblVolumeTauInit } ,
  { "dblVolumeTauMin" , SubGradSolver::dblVolumeTauMin } ,
  { "dblVolumeTauFactor" , SubGradSolver::dblVolumeTauFactor } ,
- { "dblVolumeM" , SubGradSolver::dblVolumeM }
+ { "dblVolumeM" , SubGradSolver::dblVolumeM } ,
+ { "dblPolyakBetaMin" , SubGradSolver::dblPolyakBetaMin }
  };
 
 static const std::map< std::string , ThinComputeInterface::idx_type >
@@ -867,6 +869,9 @@ void SubGradSolver::set_par( idx_type par , double value )
    return;
   case( dblIncrFactor ):
    SGPar2 = std::max( value , double( 0 ) );
+   return;
+  case( dblPolyakBetaMin ):  // negative values have a meaning
+   v_rule_dbl[ par - dblLipFactor ] = value;
    return;
   default:
    if( ( par >= dblLipFactor ) && ( par < dblLastParSGS ) ) {

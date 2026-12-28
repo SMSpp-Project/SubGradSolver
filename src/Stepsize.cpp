@@ -74,8 +74,9 @@ void Polyak::new_step( void )
  static constexpr FunctionValue SmallImpr = 1e-6;
 
  const int N = read_int_par( SubGradSolver::intPolyakHalve );
+ const FunctionValue Beta0 = read_dbl_par( SubGradSolver::dblPolyakBeta );
  if( N <= 0 )
-  Beta = read_dbl_par( SubGradSolver::dblPolyakBeta );
+  Beta = Beta0;
  else {
   const auto FiB = read_Fi_best();
   if( ( FiB < Inf< FunctionValue >() ) &&
@@ -97,6 +98,36 @@ void Polyak::new_step( void )
  if( FiLev == - Inf< FunctionValue >() )
   throw( std::logic_error( "Polyak::new_step: no lower bound and no cutoff "
                          "is known" ) );
+
+ if( N > 0 )
+  Beta = std::max( Beta , floor_beta( Beta0 ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+Polyak::FunctionValue Polyak::floor_beta( FunctionValue Beta0 ) const
+{
+ const FunctionValue c = read_dbl_par( SubGradSolver::dblPolyakBetaMin );
+ if( c >= 0 )
+  return( std::min( c , Beta0 ) );
+
+ const auto FiB = read_Fi_best();
+ if( FiB == Inf< FunctionValue >() )
+  return( 0 );
+
+ // with a level delta below the optimal value and a constant beta, the
+ // best value gets within beta delta / ( 2 - beta ) of it, and delta is
+ // at most FiB - FiLev: the floor is - c times the beta for which this is
+ // the error allowed on FiB
+ const FunctionValue eps = std::min(
+  FunctionValue( read_dbl_par( SubGradSolver::dblRelAcc ) ) *
+  std::max( std::abs( FiB ) , FunctionValue( 1 ) ) ,
+  FunctionValue( read_dbl_par( SubGradSolver::dblAbsAcc ) ) );
+ const FunctionValue den = std::max( FiB - FiLev , FunctionValue( 0 ) ) + eps;
+ if( den <= 0 )
+  return( std::min( - 2 * c , Beta0 ) );
+
+ return( std::min( - 2 * c * eps / den , Beta0 ) );
  }
 
 /*--------------------------------------------------------------------------*/

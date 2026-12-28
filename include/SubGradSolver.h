@@ -268,6 +268,7 @@ class SubGradSolver : public CDASolver
   dblVolumeTauMin ,     ///< Volume: the minimum \f$ \tau \f$
   dblVolumeTauFactor ,  ///< Volume: the decrease factor of \f$ \tau \f$
   dblVolumeM ,          ///< Volume: the descent parameter
+  dblPolyakBetaMin ,    ///< Polyak: the floor of the halved \f$ \beta \f$
   dblLastParSGS         ///< first allowed parameter value for derived classes
   };
 
@@ -443,6 +444,13 @@ class SubGradSolver : public CDASolver
   *   scheme with the safe rule [see intScheme], \f$ \beta \f$ is bounded
   *   by the deflection coefficient, and without a Deflection by
   *   Stepsize::get_max_beta_undeflected(), i.e., by 2 for Polyak
+  *
+  * - dblPolyakBetaMin [0]: the floor below which Polyak never halves
+  *   \f$ \beta \f$ [see Polyak.h]: 0 for no floor, a positive value for
+  *   the floor itself, and a negative value - c for c times the
+  *   \f$ \beta \f$ that guarantees the accuracy required with the
+  *   current gap between the best value and the level, never above
+  *   dblPolyakBeta
   *
   * - dblColorBeta0 [1]: the initial \f$ \beta \f$ of ColorTV
   *
