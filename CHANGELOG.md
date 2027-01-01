@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- the test gives the `BoxSolver` to the `LagBFunction`, which uses only the
+  inner `Solver` it registers itself
+
 - the default of `dblPolyakBeta` is 1.99 (it was 1e-2), halved by
   `intPolyakHalve`; a constant beta is given by `intPolyakHalve` 0 and the
   beta wanted

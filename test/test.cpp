@@ -259,7 +259,7 @@ struct LagDual {
   root->add_static_variable( *y , "y" );
 
   lbf = new LagBFunction( inner );
-  inner->register_Solver( new BoxSolver() );
+  lbf->set_inner_Solver( new BoxSolver() );
   LagBFunction::v_dual_pair dp;
   for( Index i = 0 ; i < nrows ; ++i )
    dp.push_back( pair( i ) );
@@ -284,7 +284,6 @@ struct LagDual {
   }
 
  ~LagDual() {
-  inner->unregister_Solvers( true );
   // the LagBFunction, and the inner Block with it, are deleted by the
   // Objective, while the multipliers are still there
   robj->set_function( nullptr , eNoMod , true );
