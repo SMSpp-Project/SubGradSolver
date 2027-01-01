@@ -8,7 +8,9 @@
  *
  * - P1, the minimization of the convex PolyhedralFunction
  *   \f$ \max\{ | x_1 - 1 | , | x_2 - 2 | \} \f$ on \f$ R^2 \f$, with the
- *   valid lower bound 0, whose optimal value is 0;
+ *   valid lower bound 0, whose optimal value is 0; at each iteration the
+ *   handler of eEverykIteration checks that the point and the value that
+ *   the SubGradSolver gives inside compute() belong to the same iterate;
  *
  * - P2, the minimization of \f$ \max\{ x_1 , x_2 , - x_1 - x_2 - 3 \} \f$
  *   on \f$ x \geq 0 \f$, whose optimal value is 0 at the origin, on the
@@ -89,6 +91,7 @@
 /*------------------------------ INCLUDES ----------------------------------*/
 /*--------------------------------------------------------------------------*/
 
+#include <functional>
 #include <iomanip>
 #include <iostream>
 
@@ -126,11 +129,15 @@ static constexpr double TolStop = 1e-2;
 /*--------------------------------------------------------------------------*/
 // solve block with each of its SubGradSolver and compare with the optimum
 // opt; dual says whether the dual solution has to be checked, and tolstop
-// is the relative tolerance of a SubGradSolver that has not stopped with kOK
+// is the relative tolerance of a SubGradSolver that has not stopped with kOK;
+// if fval is given (the value of the function at the point in the
+// ColVariable), the events check that the point and the value given inside
+// compute() are those of the same iterate
 
 static bool solve_all( Block * block , const std::string & name ,
 		       double opt , bool max , bool dual ,
-		       double tolstop = TolStop )
+		       double tolstop = TolStop ,
+		       const std::function< double( void ) > & fval = {} )
 {
  bool ok = true;
  int i = 0;
@@ -143,7 +150,26 @@ static bool solve_all( Block * block , const std::string & name ,
    continue;
    }
 
+  // inside compute(), the iterate and its value [see ThinComputeInterface]
+  bool it_ok = true;
+  int n_it = 0;
+  ThinComputeInterface::EventID eid = 0;
+  if( fval )
+   eid = sgs->set_event_handler( ThinComputeInterface::eEverykIteration ,
+				 [ & ]( void ) {
+    if( ! sgs->has_var_solution() )
+     return( int( ThinComputeInterface::eContinue ) );
+    ++n_it;
+    sgs->get_var_solution();
+    const double vi = sgs->get_var_value();
+    if( std::abs( vi - fval() ) > 1e-9 * std::max( 1.0 , std::abs( vi ) ) )
+     it_ok = false;
+    return( int( ThinComputeInterface::eContinue ) );
+    } );
+
   const int st = sgs->compute( false );
+  if( fval )
+   sgs->reset_event_handler( ThinComputeInterface::eEverykIteration , eid );
   const double lb = sgs->get_lb();
   const double ub = sgs->get_ub();
   const double v = max ? lb : ub;
@@ -154,6 +180,11 @@ static bool solve_all( Block * block , const std::string & name ,
 	       ( st == Solver::kLowPrecision ) );
   oki = oki && ( std::abs( v - opt ) <= tol );
   oki = oki && ( lb <= opt + tol ) && ( ub >= opt - tol );
+  if( fval && ( ( ! it_ok ) || ( n_it == 0 ) ) ) {
+   std::cout << name << " #" << i << ": the iterate inside compute() is "
+	     << ( n_it ? "wrong" : "never given" ) << std::endl;
+   oki = false;
+   }
 
   if( dual && oki ) {
    oki = sgs->has_dual_solution();
@@ -321,7 +352,11 @@ int main( int argc , char ** argv )
    block->set_objective( obj , eNoMod );
 
    auto bsc = configure( block );
-   ok = solve_all( block , "P1" , 0 , false , false ) && ok;
+   ok = solve_all( block , "P1" , 0 , false , false , TolStop ,
+		   [ & x ]( void ) {
+		    return( std::max( std::abs( x[ 0 ].get_value() - 1 ) ,
+				      std::abs( x[ 1 ].get_value() - 2 ) ) );
+		    } ) && ok;
    unconfigure( block , bsc );
    delete block;  // which does not delete the Objective
    delete obj;

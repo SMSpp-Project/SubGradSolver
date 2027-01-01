@@ -2,8 +2,9 @@
 # - - - - - - - - - - - - - - - - SGCfg.txt - - - - - - - - - - - - - - - - -
 #
 # The ComputeConfig shared by all the SubGradSolver of the unit test of the
-# module [see SGBSCfg.txt]: the number of iterations, the accuracy and the
-# default rules, ColorTV and Volume, which the variants override.
+# module [see SGBSCfg.txt]: the number of iterations, the accuracy, the
+# events at each iteration (where P1 checks the iterate) and the default
+# rules, ColorTV and Volume, which the variants override.
 #
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -12,11 +13,12 @@ ComputeConfig # exact type of the ComputeConfig object
 
 1  # f_diff == 1 ==> all non-provided parameters are not changed
 
-2  # number of integer parameters
+3  # number of integer parameters
 
 # now all the integer parameters
 intMaxIter    10000  # max number of iterations of each compute()
 intLogVerb        0  # log verbosity
+intEverykIt       1  # eEverykIteration at each iteration
 
 1  # number of double parameters
 
