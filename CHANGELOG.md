@@ -45,6 +45,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - the test gives the `BoxSolver` to the `LagBFunction`, which uses only the
   inner `Solver` it registers itself
+- called by an event handler inside `compute()`, `has_var_solution()`,
+  `is_var_feasible()`, `get_var_solution()` and the new `get_var_value()`
+  refer to the current iterate, the last point evaluated in full, rather
+  than to the best point, as the rule of `ThinComputeInterface` on the
+  events says (false and the infinite value after an inner iteration of
+  the incremental variant); outside the event handlers nothing changes
+  (the unit test checks it on P1)
 
 - the default of `dblPolyakBeta` is 1.99 (it was 1e-2), halved by
   `intPolyakHalve`; a constant beta is given by `intPolyakHalve` 0 and the

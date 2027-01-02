@@ -281,7 +281,8 @@ SubGradSolver::SubGradSolver( void )
    SigmaHat( 0 ) , HatEpsilon( 0 ) , NrmGi( 0 ) , NrmDir( 0 ) ,
    NrmPrj( INF ) , dGk( 0 ) , dM1Gk( 0 ) , dM1GkDone( false ) ,
    MaxNrmGi( 0 ) , LHasProj( false ) ,
-   DoSS( true ) , f_dir_valid( false ) , f_eval_ok( false ) , DirPos( 1 ) ,
+   DoSS( true ) , f_dir_valid( false ) , f_eval_ok( false ) ,
+   f_cur_ok( false ) , DirPos( 1 ) ,
    TrueLB( - INF ) , CondLB( - INF ) , CertLB( - INF ) , CSSCntr( 0 ) ,
    CNSCntr( 0 ) , CSmallStep( 0 ) , FiSmall( INF ) , PntCutOff( - INF ) ,
    NItIncr( 0 ) , InnIter( false ) ,
@@ -1202,6 +1203,7 @@ int SubGradSolver::compute( bool changedvars )
  const VarValue BndCutOff = f_convex ? UpCutOff : - LwCutOff;
 
  Result = kStillRunning;
+ f_cur_ok = false;
  double lastETT = 0;
 
  SGLOG( 0 , std::endl << "SubGradSolver: " << NumVar << " variables, "
@@ -1227,7 +1229,7 @@ int SubGradSolver::compute( bool changedvars )
 
   if( EveryTTm && ( get_elapsed_time() >= lastETT + EveryTTm ) ) {
    for( auto & ev : v_events[ eEveryTTime ] ) {
-    auto res = ev();
+    auto res = call_event_handler( ev );
     if( res == eStopOK ) { Result = kOK; break; }
     if( res == eStopError ) { Result = kError; break; }
     }
@@ -1276,7 +1278,7 @@ int SubGradSolver::compute( bool changedvars )
    if( cert || ( ( FiBar < INF ) && is_optimal() ) ) {
     int res = eContinue;
     for( auto & ev : v_events[ eBeforeTermination ] )
-     if( ( res = ev() ) != eContinue )
+     if( ( res = call_event_handler( ev ) ) != eContinue )
       break;
 
     if( res == eStopError ) {
@@ -1297,7 +1299,7 @@ int SubGradSolver::compute( bool changedvars )
 
   if( EverykIt && ParIter && ( ! ( ParIter % EverykIt ) ) ) {
    for( auto & ev : v_events[ eEverykIteration ] ) {
-    auto res = ev();
+    auto res = call_event_handler( ev );
     if( res == eStopOK ) { Result = kOK; break; }
     if( res == eStopError ) { Result = kError; break; }
     }
@@ -1337,10 +1339,12 @@ int SubGradSolver::compute( bool changedvars )
 
   LHasProj = proj_fsb( Lambda );
 
+  f_cur_ok = false;
   if( ! Fi_and_Gi( comp ) ) {
    Result = kError;
    break;
    }
+  f_cur_ok = ! InnIter;  // an inner iteration evaluates one component
 
   if( FiLambda == - INF ) {
    SGLOG( 0 , "SubGradSolver: the function is unbounded below" << std::endl
@@ -1470,6 +1474,9 @@ Solver::OFValue SubGradSolver::get_ub( void )
 
 bool SubGradSolver::has_var_solution( void )
 {
+ if( in_event_handler() )  // the current iterate
+  return( f_cur_ok );
+
  return( f_Block != nullptr );
  }
 
@@ -1477,7 +1484,21 @@ bool SubGradSolver::has_var_solution( void )
 
 bool SubGradSolver::is_var_feasible( void )
 {
+ if( in_event_handler() )
+  return( f_cur_ok && ( ! f_empty_box ) );
+
  return( ( sol_value() < INF ) && ( ! f_empty_box ) );
+ }
+
+/*--------------------------------------------------------------------------*/
+
+Solver::OFValue SubGradSolver::get_var_value( void )
+{
+ if( in_event_handler() )  // the value of the current iterate
+  return( f_cur_ok ? OFValue( rs( FiLambda ) )
+                   : ( f_convex ? Inf< OFValue >() : - Inf< OFValue >() ) );
+
+ return( CDASolver::get_var_value() );
  }
 
 /*--------------------------------------------------------------------------*/
@@ -1488,7 +1509,10 @@ void SubGradSolver::get_var_solution( Configuration * solc )
  if( mod_pending( f_mod_lock , v_mod ) )
   process_outstanding_Modification();
 
- lambda_to_vars( FiBest < INF ? LambdaBest : LambdaBar );
+ if( in_event_handler() )  // the current iterate
+  lambda_to_vars( Lambda );
+ else
+  lambda_to_vars( FiBest < INF ? LambdaBest : LambdaBar );
 
  }  // end( SubGradSolver::get_var_solution )
 

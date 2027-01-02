@@ -544,6 +544,11 @@ class SubGradSolver : public CDASolver
 
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
  /// true if a point has been evaluated
+ /** Called by an event handler inside compute(), true if the current
+  * iterate, the last point where the function has been evaluated, has been
+  * evaluated in full in this compute() (not in an inner iteration of the
+  * incremental variant, which evaluates one component) [see the comments
+  * to set_event_handler() in ThinComputeInterface]. */
 
  bool has_var_solution( void ) override;
 
@@ -553,9 +558,20 @@ class SubGradSolver : public CDASolver
  bool is_var_feasible( void ) override;
 
 /*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
+ /// the value of the point that get_var_solution() writes
+ /** The value of the best point found, as get_ub() for a convex function
+  * and get_lb() for a concave one; called by an event handler inside
+  * compute(), that of the current iterate, + INF for a convex function and
+  * - INF for a concave one if has_var_solution() is false. */
+
+ OFValue get_var_value( void ) override;
+
+/*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -*/
  /// write the point found in the ColVariable
  /** Writes in the ColVariable the best point found (the stability center
-  * if no point has been evaluated yet). \p solc is ignored. */
+  * if no point has been evaluated yet); called by an event handler inside
+  * compute(), the current iterate [see has_var_solution()]. \p solc is
+  * ignored. */
 
  void get_var_solution( Configuration * solc = nullptr ) override;
 
@@ -565,7 +581,10 @@ class SubGradSolver : public CDASolver
   * linearizations in its global pool chosen by intPrimalRec (or the latest
   * linearization if the combination has been lost): it can be given if
   * every component has a global pool and that linearization is still
-  * there. */
+  * there. The combination is updated at each iteration, and called by an
+  * event handler inside compute() the method gives the one that the current
+  * iteration has, as it does outside [see the comments to
+  * set_event_handler() in ThinComputeInterface]. */
 
  bool has_dual_solution( void ) override;
 
@@ -998,6 +1017,7 @@ class SubGradSolver : public CDASolver
  bool f_dir_valid;     ///< true if dir is a valid aggregate
  VarValue ErgSum;      ///< the sum of the stepsizes of the ergodic average
  bool f_eval_ok;       ///< true if a point has been evaluated
+ bool f_cur_ok;        ///< true if Lambda is fully evaluated in compute()
 
  Index DirPos;         ///< position of the direction in the global pools
 
